@@ -1,1 +1,2 @@
-- Updated to Minecraft 26.2
+- Fixed potential crash when handling some items
+- Fixed inconsistencies around bottle fluid amounts and fluid units across loaders
