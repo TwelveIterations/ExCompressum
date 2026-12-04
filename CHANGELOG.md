@@ -1,1 +1,1 @@
-- Fixed configs being accessed too early, causing defaults to be used 
+- Fixed inconsistencies around bottle fluid amounts and fluid units across loaders
