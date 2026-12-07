@@ -1,10 +1,10 @@
 [versions]
-balm = "26.3.0.4"
-minecraft = "26.3"
-neoForm = "26.3-1"
+balm = "26.4.0.1-SNAPSHOT"
+minecraft = "26.4-rc-2"
+neoForm = "26.4-rc-2-1"
 neoForge = "26.3.0.119"
 forge = "66.1.9"
-fabricApi = "0.169.0+26.3"
+fabricApi = "0.169.2+26.4"
 fabricLoader = "0.20.1"
 
 [libraries]
