@@ -16,7 +16,7 @@ public class AutoSieveBlockEntity extends AbstractAutoSieveBlockEntity implement
 
     private final DefaultEnergyStorage energyStorage = new DefaultEnergyStorage(32000) {
         @Override
-        public int fill(int maxReceive, boolean simulate) {
+        public long fill(long maxReceive, boolean simulate) {
             if (!simulate) {
                 setChanged();
             }
@@ -45,22 +45,22 @@ public class AutoSieveBlockEntity extends AbstractAutoSieveBlockEntity implement
     }
 
     @Override
-    public int getEnergyStored() {
+    public long getEnergyStored() {
         return energyStorage.getEnergy();
     }
 
     @Override
-    public void setEnergyStored(int energy) {
+    public void setEnergyStored(long energy) {
         energyStorage.setEnergy(energy);
     }
 
     @Override
-    public int getMaxEnergyStored() {
+    public long getMaxEnergyStored() {
         return energyStorage.getCapacity();
     }
 
     @Override
-    public int drainEnergy(int maxExtract, boolean simulate) {
+    public long drainEnergy(long maxExtract, boolean simulate) {
         if (!simulate) {
             isDirty = true;
         }

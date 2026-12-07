@@ -15,7 +15,7 @@ public class WoodenCrucibleBlockInfoProvider implements BlockInfoProvider {
                 output.text(Component.translatable("tooltip.excompressum.solidVolume", woodenCrucible.getSolidVolume()));
             }
             if (woodenCrucible.getFluidTank().getAmount(0) > 0f) {
-                output.text(Component.translatable("tooltip.excompressum.fluidVolume", FluidUnits.toMillibuckets(woodenCrucible.getFluidTank().getAmount(0))));
+                output.text(Component.translatable("tooltip.excompressum.fluidVolume", Math.toIntExact(FluidUnits.toMillibuckets(woodenCrucible.getFluidTank().getAmount(0)))));
             }
         }
     }

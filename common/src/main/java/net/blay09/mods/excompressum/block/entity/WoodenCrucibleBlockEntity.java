@@ -11,7 +11,7 @@ import net.blay09.mods.excompressum.registry.ExRegistries;
 import net.blay09.mods.excompressum.registry.woodencrucible.WoodenCrucibleRecipe;
 import net.blay09.mods.excompressum.tag.ModItemTags;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -42,8 +42,8 @@ public class WoodenCrucibleBlockEntity extends BlockEntity implements BalmFluidT
 
     private final DefaultFluidTank fluidTank = new DefaultFluidTank(1999 * FluidUnits.MILLIBUCKET) {
         @Override
-        public int fill(int slot, Fluid fluid, int maxFill, boolean simulate) {
-            int result = super.fill(slot ,fluid, maxFill, simulate);
+        public long fill(int slot, Fluid fluid, long maxFill, boolean simulate) {
+            long result = super.fill(slot ,fluid, maxFill, simulate);
             if (getAmount(slot) > FluidUnits.BUCKET) {
                 setAmount(slot, FluidUnits.BUCKET);
             }
@@ -56,7 +56,7 @@ public class WoodenCrucibleBlockEntity extends BlockEntity implements BalmFluidT
         }
 
         @Override
-        public int getCapacity(int slot) {
+        public long getCapacity(int slot) {
             return FluidUnits.BUCKET;
         }
 
@@ -68,7 +68,7 @@ public class WoodenCrucibleBlockEntity extends BlockEntity implements BalmFluidT
     };
 
     private boolean isValidFluid(Fluid fluid) {
-        return fluid.isSame(Fluids.WATER);
+        return fluid == Fluids.WATER;
     }
 
     private int ticksSinceSync;
@@ -76,7 +76,7 @@ public class WoodenCrucibleBlockEntity extends BlockEntity implements BalmFluidT
     private int ticksSinceRain;
     private int ticksSinceMelt;
     private @Nullable Fluid currentTargetFluid;
-    private int solidVolume;
+    private long solidVolume;
 
     public WoodenCrucibleBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.woodenCrucible.value(), pos, state);
@@ -97,7 +97,7 @@ public class WoodenCrucibleBlockEntity extends BlockEntity implements BalmFluidT
         WoodenCrucibleRecipe recipe = ExRegistries.getWoodenCrucibleRegistry().getRecipe(level, itemStack);
         if (recipe != null) {
             if (fluidTank.isEmpty(0) || recipe.matchesFluid(fluidTank.getFluid(0))) {
-                int capacityLeft = FluidUnits.toMillibuckets(fluidTank.getCapacity(0) - fluidTank.getAmount(0)) - solidVolume;
+                long capacityLeft = FluidUnits.toMillibuckets(fluidTank.getCapacity(0) - fluidTank.getAmount(0)) - solidVolume;
                 if ((isAutomated && capacityLeft >= recipe.getAmount()) || (!isAutomated && capacityLeft > 0)) {
                     if (!simulate) {
                         currentTargetFluid = recipe.getFluid();
@@ -129,7 +129,7 @@ public class WoodenCrucibleBlockEntity extends BlockEntity implements BalmFluidT
         if (currentTargetFluid != null) {
             ticksSinceMelt++;
             if (ticksSinceMelt >= MELT_INTERVAL && fluidTank.getAmount(0) < fluidTank.getCapacity(0)) {
-                int amount = Math.min(ExCompressumConfig.getActive().automation.woodenCrucibleSpeed, solidVolume);
+                long amount = Math.min(ExCompressumConfig.getActive().automation.woodenCrucibleSpeed, solidVolume);
                 fluidTank.fill(0, currentTargetFluid, amount * FluidUnits.MILLIBUCKET, false);
                 solidVolume = Math.max(0, solidVolume - amount);
                 ticksSinceMelt = 0;
@@ -163,13 +163,13 @@ public class WoodenCrucibleBlockEntity extends BlockEntity implements BalmFluidT
             final var fluidId = BuiltInRegistries.FLUID.getKey(currentTargetFluid);
             output.putString("TargetFluid", Objects.toString(fluidId));
         }
-        output.putInt("SolidVolume", solidVolume);
+        output.putLong("SolidVolume", solidVolume);
         FluidUnits.serialize(fluidTank, output.child("FluidTank"));
         ContainerHelper.saveAllItems(output, items);
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return BalmBlockEntityUtils.createUpdateTag(registries, this::saveAdditional);
     }
 
@@ -178,11 +178,11 @@ public class WoodenCrucibleBlockEntity extends BlockEntity implements BalmFluidT
         return fluidTank;
     }
 
-    public int getSolidVolume() {
+    public long getSolidVolume() {
         return solidVolume;
     }
 
-    public int getSolidCapacity() {
+    public long getSolidCapacity() {
         return FluidUnits.toMillibuckets(fluidTank.getCapacity(0));
     }
 

@@ -96,7 +96,7 @@ public class HeavySieveBlock extends BaseEntityBlock {
 
         if (level instanceof ServerLevel serverLevel) {
             if (heavySieve.addSiftable(serverLevel, player, itemStack)) {
-                level.playSound(null, pos, SoundEvents.GRAVEL_STEP, SoundSource.BLOCKS, 0.5f, 1f);
+                SoundEvents.GRAVEL.stepSound().ifPresent(sound -> level.playSound(null, pos, sound, SoundSource.BLOCKS, 0.5f, 1f));
                 return InteractionResult.SUCCESS;
             }
         }
@@ -123,7 +123,7 @@ public class HeavySieveBlock extends BaseEntityBlock {
 
         if (ExCompressumConfig.getActive().automation.allowHeavySieveAutomation || !Balm.hooks().isFakePlayer(player)) {
             if (heavySieve.processContents(player)) {
-                level.playSound(null, pos, SoundEvents.SAND_STEP, SoundSource.BLOCKS, 0.3f, 0.6f);
+                SoundEvents.SAND.stepSound().ifPresent(sound -> level.playSound(null, pos, sound, SoundSource.BLOCKS, 0.5f, 1f));
                 return InteractionResult.SUCCESS;
             }
         }
@@ -152,7 +152,7 @@ public class HeavySieveBlock extends BaseEntityBlock {
 
     @Override
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     @Nullable

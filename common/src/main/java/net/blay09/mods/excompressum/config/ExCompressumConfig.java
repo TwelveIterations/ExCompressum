@@ -152,7 +152,7 @@ public class ExCompressumConfig {
         public int heavySieveClicksPerSecond = 6;
 
         @Comment("The rate at which the wooden crucible extracts water. Measured in liquid per second.")
-        public int woodenCrucibleSpeed = 8;
+        public long woodenCrucibleSpeed = 8;
 
         @Comment("Set this to true if you want to allow right-clicking Auto Sieves with Food to give them speed boosts")
         public boolean allowAutoSieveFoodSpeedBoosts = true;

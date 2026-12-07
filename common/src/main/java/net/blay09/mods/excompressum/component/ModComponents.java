@@ -9,11 +9,11 @@ import net.minecraft.util.Unit;
 
 public class ModComponents {
 
-    public static Holder<DataComponentType<Integer>> energy;
+    public static Holder<DataComponentType<Long>> energy;
     public static Holder<DataComponentType<Unit>> angry;
 
     public static void initialize(BalmDataComponentTypeRegistrar components) {
-        energy = components.register("energy", Codec.INT).asHolder();
+        energy = components.register("energy", Codec.LONG).asHolder();
         angry = components.register("angry", MapCodec.unitCodec(Unit.INSTANCE)).asHolder();
     }
 }

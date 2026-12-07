@@ -165,6 +165,7 @@ public class ModItemTagProvider extends FabricTagsProvider.ItemTagsProvider {
         builder(ModItemTags.WOODEN_COMPRESSED_CROOKS).add(ModItems.compressedCrook.asResourceKey());
 
         builder(ModItemTags.CHICKEN_STICKS).add(ModItems.chickenStick.asResourceKey());
+        builder(ModItemTags.CHICKEN_STICK_TOOL_MATERIALS);
 
         final var baits = builder(ModItemTags.BAITS);
         ModBlocks.baits.sortedValues().map(DeferredBlock::asBlockItemId).forEach(baits::add);

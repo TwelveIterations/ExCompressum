@@ -213,9 +213,7 @@ public class ExCompressumRecipeViewerProvider implements RecipeViewerInfoProvide
                 .background(WOODEN_CRUCIBLE_TEXTURE)
                 .slots((recipe, slots) -> {
                     final var fluid = recipe.getFluid();
-                    if (fluid.getBucket() != Items.AIR) {
-                        slots.outputSlot(75, 10).add(fluid.getBucket());
-                    }
+                    BuiltInRegistries.ITEM.get(fluid.getBucket()).ifPresent(bucketItem -> slots.outputSlot(75, 10).add(bucketItem.value()));
 
                     final var matchingItems = recipe.getIngredient().items().toList();
                     final int max = Math.min(matchingItems.size(), 45);

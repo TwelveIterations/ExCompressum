@@ -12,10 +12,7 @@ import net.blay09.mods.excompressum.config.ExCompressumConfig;
 import net.blay09.mods.excompressum.menu.AutoCompressorMenu;
 import net.blay09.mods.excompressum.registry.ExRegistries;
 import net.blay09.mods.excompressum.registry.compressor.CompressedRecipe;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.NonNullList;
+import net.minecraft.core.*;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
@@ -47,7 +44,7 @@ public class AutoCompressorBlockEntity extends AbstractBaseBlockEntity implement
 
     private final DefaultEnergyStorage energyStorage = new DefaultEnergyStorage(32000) {
         @Override
-        public int fill(int maxReceive, boolean simulate) {
+        public long fill(long maxReceive, boolean simulate) {
             if (!simulate) {
                 setChanged();
             }
@@ -87,7 +84,7 @@ public class AutoCompressorBlockEntity extends AbstractBaseBlockEntity implement
             if (id == 0) {
                 return (int) (100f * AutoCompressorBlockEntity.this.getProgress());
             } else if (id == 1) {
-                return AutoCompressorBlockEntity.this.getEnergyStorage().getEnergy();
+                return Math.toIntExact(AutoCompressorBlockEntity.this.getEnergyStorage().getEnergy());
             } else if (id == 2) {
                 return AutoCompressorBlockEntity.this.isDisabledByRedstone() ? 1 : 0;
             }
@@ -281,7 +278,7 @@ public class AutoCompressorBlockEntity extends AbstractBaseBlockEntity implement
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return BalmBlockEntityUtils.createUpdateTag(registries, this::saveAdditional);
     }
 

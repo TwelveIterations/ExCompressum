@@ -15,7 +15,7 @@ import net.blay09.mods.excompressum.registry.sievemesh.SieveMeshRegistry;
 import net.blay09.mods.excompressum.utils.StupidUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
@@ -84,7 +84,7 @@ public abstract class AbstractAutoSieveBlockEntity extends AbstractBaseBlockEnti
             if (id == 0) {
                 return (int) (100f * AbstractAutoSieveBlockEntity.this.getProgress());
             } else if (id == 1) {
-                return AbstractAutoSieveBlockEntity.this.getEnergyStored();
+                return Math.toIntExact(AbstractAutoSieveBlockEntity.this.getEnergyStored());
             } else if (id == 2) {
                 return AbstractAutoSieveBlockEntity.this.isDisabledByRedstone() ? 1 : 0;
             } else if (id == 3) {
@@ -271,7 +271,7 @@ public abstract class AbstractAutoSieveBlockEntity extends AbstractBaseBlockEnti
         }
     }
 
-    protected abstract int drainEnergy(int energy, boolean simulate);
+    protected abstract long drainEnergy(long energy, boolean simulate);
 
     private boolean addItemToOutput(ItemStack itemStack) {
         int firstEmptySlot = -1;
@@ -362,7 +362,7 @@ public abstract class AbstractAutoSieveBlockEntity extends AbstractBaseBlockEnti
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return BalmBlockEntityUtils.createUpdateTag(registries, output -> {
             saveAdditional(output);
             ItemStack meshStack = meshSlots.getItem(0);
@@ -374,11 +374,11 @@ public abstract class AbstractAutoSieveBlockEntity extends AbstractBaseBlockEnti
         return (float) getEnergyStored() / (float) getMaxEnergyStored();
     }
 
-    public abstract int getEnergyStored();
+    public abstract long getEnergyStored();
 
-    public abstract void setEnergyStored(int energy);
+    public abstract void setEnergyStored(long energy);
 
-    public abstract int getMaxEnergyStored();
+    public abstract long getMaxEnergyStored();
 
     public boolean isProcessing() {
         return progress > 0f;

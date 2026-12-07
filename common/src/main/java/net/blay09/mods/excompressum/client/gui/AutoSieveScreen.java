@@ -5,8 +5,8 @@ import net.blay09.mods.excompressum.menu.AutoSieveMenu;
 import net.blay09.mods.excompressum.block.entity.AbstractAutoSieveBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -24,23 +24,23 @@ public class AutoSieveScreen extends AbstractContainerScreen<AutoSieveMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        graphics.blit(GuiPipeline.TEXTURED, texture, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
 
         AbstractAutoSieveBlockEntity tileEntity = menu.getAutoSieve();
         if (tileEntity.isProcessing()) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos + 32, topPos + 36, 176, 0, (int) (tileEntity.getProgress() * 15f), 14, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, texture, leftPos + 32, topPos + 36, 176, 0, (int) (tileEntity.getProgress() * 15f), 14, 256, 256);
         }
         if (tileEntity.isDisabledByRedstone()) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos + 34, topPos + 52, 176, 14, 15, 16, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, texture, leftPos + 34, topPos + 52, 176, 14, 15, 16, 256, 256);
         }
 
         renderEnergyBar(graphics);
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
         final var poseStack = guiGraphics.pose();
         // Render No Mesh / Incorrect Mesh overlay
         AbstractAutoSieveBlockEntity blockEntity = menu.getAutoSieve();
@@ -56,16 +56,18 @@ public class AutoSieveScreen extends AbstractContainerScreen<AutoSieveMenu> {
             poseStack.popMatrix();
         }
 
-        renderPowerTooltip(guiGraphics, mouseX, mouseY);
+        renderPowerTooltip(guiGraphics);
     }
 
     protected void renderEnergyBar(GuiGraphicsExtractor guiGraphics) {
         AbstractAutoSieveBlockEntity tileEntity = menu.getAutoSieve();
         float energyPercentage = tileEntity.getEnergyPercentage();
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos + 152, topPos + 8 + (70 - (int) (energyPercentage * 70)), 176 + 15, 0, 16, (int) (energyPercentage * 70), 256, 256);
+        guiGraphics.blit(GuiPipeline.TEXTURED, texture, leftPos + 152, topPos + 8 + (70 - (int) (energyPercentage * 70)), 176 + 15, 0, 16, (int) (energyPercentage * 70), 256, 256);
     }
 
-    protected void renderPowerTooltip(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void renderPowerTooltip(GuiGraphicsExtractor guiGraphics) {
+        final var mouseX = guiGraphics.mouseX();
+        final var mouseY = guiGraphics.mouseY();
         if (mouseX >= leftPos + 152 && mouseX <= leftPos + 167 && mouseY >= topPos + 8 && mouseY <= topPos + 77) {
             AbstractAutoSieveBlockEntity blockEntity = menu.getAutoSieve();
             List<Component> tooltip = new ArrayList<>();

@@ -97,8 +97,7 @@ public enum BaitType implements StringRepresentable {
                 );
             } else if (this == SQUID) {
                 environmentConditions = Lists.newArrayList(
-                        new BaitFluidCondition(Fluids.WATER),
-                        new BaitFluidCondition(Fluids.FLOWING_WATER)
+                        new BaitFluidCondition(Fluids.WATER)
                 );
             } else if (this == POLAR_BEAR) {
                 environmentConditions = Lists.newArrayList(

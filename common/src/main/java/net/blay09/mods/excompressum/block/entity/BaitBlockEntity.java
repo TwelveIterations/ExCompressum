@@ -113,7 +113,7 @@ public class BaitBlockEntity extends BlockEntity {
                         FluidState fluidState = level.getFluidState(testPos);
                         if (blockState.getBlock() instanceof BaitBlock) {
                             countBait++;
-                        } else if (fluidState.getType() == Fluids.WATER || fluidState.getType() == Fluids.FLOWING_WATER) {
+                        } else if (fluidState.getType() == Fluids.WATER) {
                             foundWater = true;
                         }
 

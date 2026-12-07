@@ -5,8 +5,8 @@ import net.blay09.mods.excompressum.menu.AutoCompressorMenu;
 import net.blay09.mods.excompressum.block.entity.AutoCompressorBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -23,26 +23,28 @@ public class AutoCompressorScreen extends AbstractContainerScreen<AutoCompressor
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         AutoCompressorBlockEntity tileEntity = menu.getAutoCompressor();
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, texture, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
 
         if (tileEntity.isProcessing()) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos + 69, topPos + 9, 176, 0, (int) (tileEntity.getProgress() * 15f), 14, 256, 256);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos + 69, topPos + 36, 176, 0, (int) (tileEntity.getProgress() * 15f), 14, 256, 256);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos + 69, topPos + 63, 176, 0, (int) (tileEntity.getProgress() * 15f), 14, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, texture, leftPos + 69, topPos + 9, 176, 0, (int) (tileEntity.getProgress() * 15f), 14, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, texture, leftPos + 69, topPos + 36, 176, 0, (int) (tileEntity.getProgress() * 15f), 14, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, texture, leftPos + 69, topPos + 63, 176, 0, (int) (tileEntity.getProgress() * 15f), 14, 256, 256);
         }
         if (tileEntity.isDisabledByRedstone()) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos + 72, topPos + 24, 176, 14, 15, 16, 256, 256);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos + 72, topPos + 51, 176, 14, 15, 16, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, texture, leftPos + 72, topPos + 24, 176, 14, 15, 16, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, texture, leftPos + 72, topPos + 51, 176, 14, 15, 16, 256, 256);
         }
         float energyPercentage = tileEntity.getEnergyPercentage();
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, leftPos + 152, topPos + 8 + (70 - (int) (energyPercentage * 70)), 176 + 15, 0, 16, (int) (energyPercentage * 70), 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, texture, leftPos + 152, topPos + 8 + (70 - (int) (energyPercentage * 70)), 176 + 15, 0, 16, (int) (energyPercentage * 70), 256, 256);
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
+        final var mouseX = guiGraphics.mouseX();
+        final var mouseY = guiGraphics.mouseY();
         if (mouseX >= leftPos + 152 && mouseX <= leftPos + 167 && mouseY >= topPos + 8 && mouseY <= topPos + 77) {
             AutoCompressorBlockEntity blockEntity = menu.getAutoCompressor();
             List<Component> tooltip = new ArrayList<>();

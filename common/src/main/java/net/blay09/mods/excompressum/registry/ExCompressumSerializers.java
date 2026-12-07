@@ -14,12 +14,12 @@ public abstract class ExCompressumSerializers {
 
     public static LootTable readLootTable(RegistryFriendlyByteBuf buf) {
         final var tag = ByteBufCodecs.TAG.decode(buf);
-        final var ops = RegistryOps.create(NbtOps.INSTANCE, buf.registryAccess());
+        final var ops = RegistryOps.create(NbtOps.INSTANCE, buf.registries());
         return LootTable.DIRECT_CODEC.decode(ops, tag).getOrThrow().getFirst();
     }
 
     public static void writeLootTable(RegistryFriendlyByteBuf buf, LootTable lootTable) {
-        final var ops = RegistryOps.create(NbtOps.INSTANCE, buf.registryAccess());
+        final var ops = RegistryOps.create(NbtOps.INSTANCE, buf.registries());
         final var tag = LootTable.DIRECT_CODEC.encodeStart(ops, lootTable).getOrThrow();
         ByteBufCodecs.TAG.encode(buf, tag);
     }

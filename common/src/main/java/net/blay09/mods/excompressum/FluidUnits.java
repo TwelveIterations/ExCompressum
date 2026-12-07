@@ -11,10 +11,10 @@ import net.minecraft.world.level.storage.ValueOutput;
 import java.math.BigInteger;
 
 public class FluidUnits {
-    public static final int BUCKET = Balm.platform().name().equals("fabric") ? 81000 : 1000;
-    public static final int MILLIBUCKET = BUCKET / 1000;
+    public static final long BUCKET = Balm.platform().name().equals("fabric") ? 81000 : 1000;
+    public static final long MILLIBUCKET = BUCKET / 1000;
 
-    public static int toMillibuckets(int amount) {
+    public static long toMillibuckets(long amount) {
         return amount / MILLIBUCKET;
     }
 
@@ -24,8 +24,8 @@ public class FluidUnits {
         output.putString("Unit", BUCKET == 81000 ? "droplets" : "millibuckets");
     }
 
-    public static void deserialize(FluidTank tank, ValueInput input, int capacity) {
-        int savedBucketVolume = switch (input.getStringOr("Unit", "")) {
+    public static void deserialize(FluidTank tank, ValueInput input, long capacity) {
+        long savedBucketVolume = switch (input.getStringOr("Unit", "")) {
             case "buckets" -> 1;
             case "droplets" -> 81000;
             case "", "millibuckets" -> 1000;
@@ -35,6 +35,6 @@ public class FluidUnits {
                 .multiply(BigInteger.valueOf(BUCKET))
                 .divide(BigInteger.valueOf(savedBucketVolume));
         final var fluid = input.getString("Fluid").map(Identifier::tryParse).map(BuiltInRegistries.FLUID::getValue).orElse(Fluids.EMPTY);
-        tank.setFluid(0, fluid, amount.max(BigInteger.ZERO).min(BigInteger.valueOf(capacity)).intValueExact());
+        tank.setFluid(0, fluid, amount.max(BigInteger.ZERO).min(BigInteger.valueOf(capacity)).longValueExact());
     }
 }

@@ -19,22 +19,22 @@ public class AutoHammerMenu extends AbstractContainerMenu {
 
         Container container = autoHammer.getBackingContainer();
 
-        addSlot(new Slot(container, 0, 8, 35));
+        addSlot(new Slot(container, 0, 8, 35, Slot.Section.INPUT));
 
         for (int i = 0; i < 4; i++) {
             for (int j = 0; j < 5; j++) {
-                addSlot(new OutputSlot(container, 1 + (i * 5) + j, 57 + (j * 18), 8 + (i * 18)));
+                addSlot(new OutputSlot(container, 1 + (i * 5) + j, 57 + (j * 18), 8 + (i * 18), Slot.Section.RESULT));
             }
         }
 
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 9; j++) {
-                addSlot(new Slot(inventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+                addSlot(new Slot(inventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18, Slot.Section.INVENTORY));
             }
         }
 
         for (int i = 0; i < 9; i++) {
-            addSlot(new Slot(inventory, i, 8 + i * 18, 142));
+            addSlot(new Slot(inventory, i, 8 + i * 18, 142, Slot.Section.HOTBAR));
         }
 
         addSlot(new AutoHammerUpgradeSlot(container, 21, 8, 62, autoHammer instanceof AutoCompressedHammerBlockEntity));

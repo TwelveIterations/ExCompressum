@@ -19,6 +19,7 @@ import net.blay09.mods.excompressum.tag.ModItemTags;
 import net.blay09.mods.excompressum.utils.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
@@ -60,7 +61,7 @@ public class AutoHammerBlockEntity extends AbstractBaseBlockEntity implements Ba
 
     private final DefaultEnergyStorage energyStorage = new DefaultEnergyStorage(32000) {
         @Override
-        public int fill(int maxReceive, boolean simulate) {
+        public long fill(long maxReceive, boolean simulate) {
             if (!simulate) {
                 isDirty = true;
             }
@@ -73,7 +74,7 @@ public class AutoHammerBlockEntity extends AbstractBaseBlockEntity implements Ba
             if (id == 0) {
                 return (int) (100f * AutoHammerBlockEntity.this.getProgress());
             } else if (id == 1) {
-                return AutoHammerBlockEntity.this.getEnergyStorage().getEnergy();
+                return Math.toIntExact(AutoHammerBlockEntity.this.getEnergyStorage().getEnergy());
             } else if (id == 2) {
                 return AutoHammerBlockEntity.this.isDisabledByRedstone() ? 1 : 0;
             }
@@ -261,11 +262,11 @@ public class AutoHammerBlockEntity extends AbstractBaseBlockEntity implements Ba
         return Math.random() < 0.5 ? hammerSlots.getItem(0) : hammerSlots.getItem(1);
     }
 
-    public int getEnergyStored() {
+    public long getEnergyStored() {
         return energyStorage.getEnergy();
     }
 
-    public int getMaxEnergyStored() {
+    public long getMaxEnergyStored() {
         return energyStorage.getCapacity();
     }
 
@@ -369,7 +370,7 @@ public class AutoHammerBlockEntity extends AbstractBaseBlockEntity implements Ba
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return BalmBlockEntityUtils.createUpdateTag(registries, output -> {
             saveAdditional(output);
             output.store("FirstHammer", ItemStack.OPTIONAL_CODEC, hammerSlots.getItem(0));

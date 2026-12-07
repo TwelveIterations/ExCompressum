@@ -20,24 +20,24 @@ public class AutoCompressorMenu extends AbstractContainerMenu {
 
         for (int i = 0; i < 4; i++) {
             for (int j = 0; j < 3; j++) {
-                addSlot(new Slot(container, i * 3 + j, 8 + (j * 18), 8 + (i * 18)));
+                addSlot(new Slot(container, i * 3 + j, 8 + (j * 18), 8 + (i * 18), Slot.Section.INPUT));
             }
         }
 
         for (int i = 0; i < 4; i++) {
             for (int j = 0; j < 3; j++) {
-                addSlot(new OutputSlot(container, 12 + i * 3 + j, 93 + (j * 18), 8 + (i * 18)));
+                addSlot(new OutputSlot(container, 12 + i * 3 + j, 93 + (j * 18), 8 + (i * 18), Slot.Section.RESULT));
             }
         }
 
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 9; j++) {
-                addSlot(new Slot(inventoryPlayer, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+                addSlot(new Slot(inventoryPlayer, j + i * 9 + 9, 8 + j * 18, 84 + i * 18, Slot.Section.INVENTORY));
             }
         }
 
         for (int i = 0; i < 9; i++) {
-            addSlot(new Slot(inventoryPlayer, i, 8 + i * 18, 142));
+            addSlot(new Slot(inventoryPlayer, i, 8 + i * 18, 142, Slot.Section.HOTBAR));
         }
 
         addDataSlots(autoCompressor.getContainerData());
