@@ -37,9 +37,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
+import net.minecraft.world.level.storage.loot.entries.UniformContainerBase;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import novamachina.exnihilosequentia.common.Config;
 import novamachina.exnihilosequentia.common.registries.ExNihiloRegistries;
 import novamachina.exnihilosequentia.world.item.MeshType;
@@ -233,8 +233,8 @@ public class ExNihiloSequentiaAddon implements ExNihiloProvider {
                 poolBuilder.name("excompressum-heavysieve-" + BuiltInRegistries.ITEM.getKey(source.asItem())
                         .toString()
                         .replace(':', '-') + "-" + UUID.randomUUID());
-                poolBuilder.setRolls(ConstantValue.exactly(times));
-                LootPoolSingletonContainer.Builder<?> entryBuilder = buildLootEntry(itemStack);
+                poolBuilder.setRolls(ContextIntProviders.exactly(times));
+                final var entryBuilder = buildLootEntry(itemStack);
                 entryBuilder.when(LootItemRandomChanceCondition.randomChance(roll.getChance()));
                 poolBuilder.add(entryBuilder);
                 tableBuilder.withPool(poolBuilder);
@@ -281,7 +281,7 @@ public class ExNihiloSequentiaAddon implements ExNihiloProvider {
             for (final var hammerRecipe : groupedRecipes.get(packedStacks)) {
                 for (ItemStackWithChance itemStackWithChance : hammerRecipe.getDrops()) {
                     LootPool.Builder poolBuilder = LootPool.lootPool();
-                    LootPoolSingletonContainer.Builder<?> entryBuilder = buildLootEntry(itemStackWithChance);
+                    final var entryBuilder = buildLootEntry(itemStackWithChance);
                     poolBuilder.add(entryBuilder);
                     tableBuilder.withPool(poolBuilder);
                 }
@@ -296,11 +296,11 @@ public class ExNihiloSequentiaAddon implements ExNihiloProvider {
         return result;
     }
 
-    private LootPoolSingletonContainer.Builder<?> buildLootEntry(ItemStack outputItem) {
+    private UniformContainerBase.Builder<?> buildLootEntry(ItemStack outputItem) {
         return LootTableUtils.buildLootEntry(outputItem, -1f);
     }
 
-    private LootPoolSingletonContainer.Builder<?> buildLootEntry(ItemStackWithChance outputItem) {
+    private UniformContainerBase.Builder<?> buildLootEntry(ItemStackWithChance outputItem) {
         return LootTableUtils.buildLootEntry(outputItem.getStack(), outputItem.getChance());
     }
 
