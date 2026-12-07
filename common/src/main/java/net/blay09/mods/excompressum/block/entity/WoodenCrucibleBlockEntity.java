@@ -3,9 +3,9 @@ package net.blay09.mods.excompressum.block.entity;
 import net.blay09.mods.balm.platform.fluid.BalmFluidTankProvider;
 import net.blay09.mods.balm.platform.fluid.DefaultFluidTank;
 import net.blay09.mods.balm.platform.fluid.FluidTank;
+import net.blay09.mods.balm.platform.fluid.FluidVolume;
 import net.blay09.mods.balm.world.ImplementedContainer;
 import net.blay09.mods.balm.world.level.block.entity.BalmBlockEntityUtils;
-import net.blay09.mods.excompressum.FluidUnits;
 import net.blay09.mods.excompressum.config.ExCompressumConfig;
 import net.blay09.mods.excompressum.registry.ExRegistries;
 import net.blay09.mods.excompressum.registry.woodencrucible.WoodenCrucibleRecipe;
@@ -40,12 +40,12 @@ public class WoodenCrucibleBlockEntity extends BlockEntity implements BalmFluidT
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(1, ItemStack.EMPTY);
 
-    private final DefaultFluidTank fluidTank = new DefaultFluidTank(1999 * FluidUnits.MILLIBUCKET) {
+    private final DefaultFluidTank fluidTank = new DefaultFluidTank(FluidVolume.millibuckets(1999)) {
         @Override
         public long fill(int slot, Fluid fluid, long maxFill, boolean simulate) {
-            long result = super.fill(slot ,fluid, maxFill, simulate);
-            if (getAmount(slot) > FluidUnits.BUCKET) {
-                setAmount(slot, FluidUnits.BUCKET);
+            long result = super.fill(slot, fluid, maxFill, simulate);
+            if (getAmountAsVolume(slot).isGreaterThan(FluidVolume.BUCKET)) {
+                setAmount(slot, FluidVolume.BUCKET);
             }
             return result;
         }
@@ -57,7 +57,7 @@ public class WoodenCrucibleBlockEntity extends BlockEntity implements BalmFluidT
 
         @Override
         public long getCapacity(int slot) {
-            return FluidUnits.BUCKET;
+            return FluidVolume.BUCKET.toPlatform();
         }
 
         @Override
@@ -84,7 +84,7 @@ public class WoodenCrucibleBlockEntity extends BlockEntity implements BalmFluidT
 
     public boolean addItem(ServerLevel level, ItemStack itemStack, boolean isAutomated, boolean simulate) {
         // When inserting dust, turn it into clay if we have enough liquid
-        if (fluidTank.getAmount(0) >= FluidUnits.BUCKET && itemStack.is(ModItemTags.DUSTS)) {
+        if (fluidTank.getAmountAsVolume(0).isAtLeast(FluidVolume.BUCKET) && itemStack.is(ModItemTags.DUSTS)) {
             if (!simulate) {
                 items.set(0, new ItemStack(Blocks.CLAY));
                 fluidTank.setFluid(0, Fluids.EMPTY, 0);
@@ -97,7 +97,8 @@ public class WoodenCrucibleBlockEntity extends BlockEntity implements BalmFluidT
         WoodenCrucibleRecipe recipe = ExRegistries.getWoodenCrucibleRegistry().getRecipe(level, itemStack);
         if (recipe != null) {
             if (fluidTank.isEmpty(0) || recipe.matchesFluid(fluidTank.getFluid(0))) {
-                long capacityLeft = FluidUnits.toMillibuckets(fluidTank.getCapacity(0) - fluidTank.getAmount(0)) - solidVolume;
+                final var remainingFluidCapacity = fluidTank.getCapacityAsVolume(0).minus(fluidTank.getAmountAsVolume(0));
+                long capacityLeft = remainingFluidCapacity.to(FluidVolume.Unit.MILLIBUCKETS).amount() - solidVolume;
                 if ((isAutomated && capacityLeft >= recipe.getAmount()) || (!isAutomated && capacityLeft > 0)) {
                     if (!simulate) {
                         currentTargetFluid = recipe.getFluid();
@@ -120,7 +121,7 @@ public class WoodenCrucibleBlockEntity extends BlockEntity implements BalmFluidT
         if (level.isRaining() && level.canSeeSkyFromBelowWater(worldPosition) && level.getBiome(worldPosition).value().hasPrecipitation()) {
             ticksSinceRain++;
             if (ticksSinceRain >= RAIN_FILL_INTERVAL) {
-                fluidTank.fill(0, Fluids.WATER, RAIN_FILL_SPEED * FluidUnits.MILLIBUCKET, false);
+                fluidTank.fill(0, Fluids.WATER, FluidVolume.millibuckets(RAIN_FILL_SPEED), false);
                 ticksSinceRain = 0;
             }
         }
@@ -130,7 +131,7 @@ public class WoodenCrucibleBlockEntity extends BlockEntity implements BalmFluidT
             ticksSinceMelt++;
             if (ticksSinceMelt >= MELT_INTERVAL && fluidTank.getAmount(0) < fluidTank.getCapacity(0)) {
                 long amount = Math.min(ExCompressumConfig.getActive().automation.woodenCrucibleSpeed, solidVolume);
-                fluidTank.fill(0, currentTargetFluid, amount * FluidUnits.MILLIBUCKET, false);
+                fluidTank.fill(0, currentTargetFluid, FluidVolume.millibuckets(amount), false);
                 solidVolume = Math.max(0, solidVolume - amount);
                 ticksSinceMelt = 0;
                 isDirty = true;
@@ -151,7 +152,7 @@ public class WoodenCrucibleBlockEntity extends BlockEntity implements BalmFluidT
     @Override
     public void loadAdditional(ValueInput input) {
         solidVolume = input.getIntOr("SolidVolume", 0);
-        input.child("FluidTank").ifPresent(it -> FluidUnits.deserialize(fluidTank, it, FluidUnits.BUCKET));
+        input.child("FluidTank").ifPresent(fluidTank::deserialize);
         ContainerHelper.loadAllItems(input, items);
         input.getString("TargetFluid").map(Identifier::parse).flatMap(BuiltInRegistries.FLUID::getOptional)
                 .ifPresent(targetFluid -> currentTargetFluid = targetFluid);
@@ -164,7 +165,7 @@ public class WoodenCrucibleBlockEntity extends BlockEntity implements BalmFluidT
             output.putString("TargetFluid", Objects.toString(fluidId));
         }
         output.putLong("SolidVolume", solidVolume);
-        FluidUnits.serialize(fluidTank, output.child("FluidTank"));
+        fluidTank.serialize(output.child("FluidTank"));
         ContainerHelper.saveAllItems(output, items);
     }
 
@@ -183,7 +184,7 @@ public class WoodenCrucibleBlockEntity extends BlockEntity implements BalmFluidT
     }
 
     public long getSolidCapacity() {
-        return FluidUnits.toMillibuckets(fluidTank.getCapacity(0));
+        return fluidTank.getCapacityAs(0, FluidVolume.Unit.MILLIBUCKETS).amount();
     }
 
     @Override
