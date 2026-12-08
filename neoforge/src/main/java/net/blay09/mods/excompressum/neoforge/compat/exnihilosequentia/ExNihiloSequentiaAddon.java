@@ -195,7 +195,7 @@ public class ExNihiloSequentiaAddon implements ExNihiloProvider {
             List<ItemStack> list = new ArrayList<>();
 
             for (int i = 0; i < Config.getVanillaSimulateDropCount(); i++) {
-                List<ItemStack> items = Block.getDrops(state, level, pos, null);
+                List<ItemStack> items = Block.getDrops(state, level, pos, null, entity, tool);
                 list.addAll(items);
             }
 
